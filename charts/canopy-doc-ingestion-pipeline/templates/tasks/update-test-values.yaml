@@ -46,7 +46,7 @@ spec:
           exit 0
         fi
         # Commit the changes :P
-        git commit -m "🚀 AUTOMATED COMMIT - Vector DB ID has updated 🚀"
+        git commit -m "🚀 AUTOMATED COMMIT - vector_db_id=$(params.VECTOR_DB_ID) 🚀"
 
         # Rebase onto the latest main (HEAD is detached and main may have moved) and push.
         # The Tekton clone has no remote-tracking refs, so `git fetch origin main` only sets
