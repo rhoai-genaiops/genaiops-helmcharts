@@ -1,0 +1,19 @@
+---
+apiVersion: v2
+name: s4
+description: S4 (Super Simple Storage Service) - lightweight S3-compatible storage with a web UI 🪣
+type: application
+version: 1.0.0
+appVersion: "0.4.2"
+home: https://rhoai-genaiops.github.io/genaiops/
+icon: https://cdn-icons-png.flaticon.com/512/2676/2676169.png
+keywords:
+  - s3
+  - storage
+  - object-storage
+sources:
+  - https://github.com/rh-aiservices-bu/s4
+maintainers:
+  - name: RHRolun
+  - name: rcarrata
+  - name: ckavili
