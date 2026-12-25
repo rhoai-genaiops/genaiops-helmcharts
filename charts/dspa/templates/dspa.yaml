@@ -27,7 +27,7 @@ spec:
     externalStorage:
       basePath: ''
       bucket: pipeline
-      host: 'minio-service.{{ $.Release.Namespace }}.svc.cluster.local:9000'
+      host: 's4.{{ $.Release.Namespace }}.svc.cluster.local:7480'
       port: ''
       region: wonderland
       s3CredentialsSecret:
