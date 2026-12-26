@@ -55,8 +55,8 @@ spec:
       with open('default_parameters.json') as f:
           default_parameters = json.load(f)
       
-      default_parameters['llama_stack_url'] = "http://llama-stack-service.$(params.USERNAME)-test.svc.cluster.local:8321"
-      default_parameters['prod_llama_stack_url'] = "http://llama-stack-service.$(params.USERNAME)-prod.svc.cluster.local:8321"
+      default_parameters['milvus_uri'] = "http://milvus-test.$(params.USERNAME)-test.svc.cluster.local:19530"
+      default_parameters['prod_milvus_uri'] = "http://milvus-prod.$(params.USERNAME)-prod.svc.cluster.local:19530"
       default_parameters['test_vector_db_alias'] = "latest"
       default_parameters['vector_db_id'] = f"genaiops_{datetime.now():%Y_%m_%d_%H_%M}"
 

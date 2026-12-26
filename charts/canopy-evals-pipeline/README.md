@@ -35,7 +35,6 @@ The following table lists the configurable parameters and their default values.
 ### Kubeflow Pipeline Configuration
 | Parameter | Description | Default |
 |-----------|-------------|---------|
-| `kfp.baseUrl` | LlamaStack base URL | `http://llama-stack.genaiops-rag.svc.cluster.local:80` |
 | `kfp.backendUrl` | Canopy backend URL | `https://canopy-backend-user1-canopy.apps...` |
 
 ### Storage Configuration
