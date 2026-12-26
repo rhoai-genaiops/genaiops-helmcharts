@@ -1,0 +1,46 @@
+{{- if .Values.vllmUrl }}
+---
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: token-visualizer-nginx
+data:
+  nginx.conf: |
+    worker_processes auto;
+    error_log /dev/stderr;
+    pid /tmp/nginx.pid;
+    events { worker_connections 1024; }
+    http {
+        client_body_temp_path /tmp/client_body;
+        proxy_temp_path /tmp/proxy_temp;
+        fastcgi_temp_path /tmp/fastcgi_temp;
+        uwsgi_temp_path /tmp/uwsgi_temp;
+        scgi_temp_path /tmp/scgi_temp;
+        access_log /dev/stdout;
+        include /etc/nginx/mime.types;
+        default_type application/octet-stream;
+        sendfile on;
+        keepalive_timeout 65;
+        server {
+            listen 8080;
+            server_name localhost;
+            root /usr/share/nginx/html;
+            index index.html;
+
+            # Pre-fill the Server URL field with this route's own origin
+            location = /index.html {
+                sub_filter '<!-- <meta name="vllm-server-url" content="http://your-server:8000"> -->'
+                           '<meta name="vllm-server-url" content="$http_x_forwarded_proto://$host">';
+                sub_filter_once on;
+            }
+
+            # Same-origin proxy to vLLM metrics (avoids browser CORS)
+            location = /metrics {
+                proxy_pass {{ trimSuffix "/" .Values.vllmUrl }}/metrics;
+                proxy_ssl_server_name on;
+            }
+
+            location / { try_files $uri $uri/ =404; }
+        }
+    }
+{{- end }}

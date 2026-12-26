@@ -1,1 +1,5 @@
 ---
+# In-cluster vLLM endpoint. nginx proxies /metrics on the visualizer's own
+# route to <vllmUrl>/metrics so the browser fetches same-origin (no CORS).
+# Set to "" to disable the proxy and fall back to direct browser fetches.
+vllmUrl: https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000
