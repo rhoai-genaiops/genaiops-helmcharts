@@ -298,7 +298,7 @@ spec:
         {
           "id": 7,
           "type": "timeseries",
-          "title": "LLM Call Duration (Outbound to llamastack)",
+          "title": "LLM Call Duration (Outbound to the model)",
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"

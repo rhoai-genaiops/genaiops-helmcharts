@@ -17,13 +17,13 @@ data:
         engine: openai
         model: llama32
         parameters:
-          base_url: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+          base_url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
 
       - type: self_check_input
         engine: openai
         model: llama32
         parameters:
-          base_url: "http://llama-32-predictor.ai501.svc.cluster.local:8080/v1"
+          base_url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
 
     instructions:
       - type: general
@@ -129,29 +129,25 @@ data:
 
         hf_classifier:
           hap:
-            backend: fms
-            model_name: hap-detector
-            endpoint: http://guardrails-detector-ibm-hap-predictor.ai501.svc.cluster.local:8000
+            engine: fms
+            model: hap-detector
+            base_url: http://guardrails-detector-ibm-hap-predictor.ai501.svc.cluster.local:8000
             threshold: 0.5
             blocked_labels:
               - "LABEL_1"
-            parameters:
-              verify_ssl: false
 
           prompt-injection:
-            backend: fms
-            model_name: prompt-injection-detector
-            endpoint: http://prompt-injection-detector-predictor.ai501.svc.cluster.local:8000
+            engine: fms
+            model: prompt-injection-detector
+            base_url: http://prompt-injection-detector-predictor.ai501.svc.cluster.local:8000
             threshold: 0.5
             blocked_labels:
               - "INJECTION"
-            parameters:
-              verify_ssl: false
 
   rails.co: |
     define flow regex check input
       $result = execute detect_regex_pattern(source="input", text=$user_message)
-      if $result["is_match"]
+      if $result.is_blocked
         bot inform forbidden content
         stop
 
@@ -160,7 +156,7 @@ data:
 
     define flow regex check output
       $result = execute detect_regex_pattern(source="output", text=$bot_message)
-      if $result["is_match"]
+      if $result.is_blocked
         bot inform forbidden output
         stop
 
@@ -179,7 +175,7 @@ data:
     # Unified HF classifier flow — handles both prompt-injection and hap via $classifier context
     define flow hf classifier check input
       $result = execute hf_classifier_check_input(classifier=$classifier)
-      if not $result
+      if $result.is_blocked
         if $classifier == "prompt-injection"
           bot refuse injection input
         else
@@ -194,7 +190,7 @@ data:
 
     define flow hf classifier check output
       $result = execute hf_classifier_check_output(classifier="hap")
-      if not $result
+      if $result.is_blocked
         bot refuse hap output
         stop
 
