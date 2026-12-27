@@ -1,0 +1,18 @@
+{{- if .Values.buckets }}
+# The list of buckets the create-buckets job makes. The job itself is a hook, and Argo CD
+# leaves hooks out of its diff, so a change to `buckets` alone wouldn't make the app
+# OutOfSync and auto-sync would never run the job. This ConfigMap is a regular, tracked
+# resource: editing `buckets` changes it, Argo CD syncs, and the PostSync job runs.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  namespace: {{ include "s4.namespace" . }}
+  name: {{ include "s4.fullname" . }}-buckets
+  labels:
+    {{- include "s4.labels" . | nindent 4 }}
+data:
+  buckets: |
+    {{- range .Values.buckets }}
+    {{ .name }}
+    {{- end }}
+{{- end }}

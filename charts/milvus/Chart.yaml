@@ -1,7 +1,8 @@
 apiVersion: v2
 name: milvus
-description: A Helm chart to deploy Milvus
-version: 1.0.0
+description: A Helm chart to deploy Milvus (standalone, with Attu) for the Canopy RAG exercises
+icon: https://raw.githubusercontent.com/milvus-io/artwork/master/icon/color/milvus-icon-color.png
+version: 1.0.1
 dependencies:
   - name: milvus
     version: 4.2.52

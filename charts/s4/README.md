@@ -85,7 +85,9 @@ The following table lists the configurable parameters and their default values.
 
 The bucket job is a Helm `post-install,post-upgrade` hook (Argo CD runs it as a
 PostSync hook). Buckets that already exist are skipped, so you can add names to
-the list and upgrade. Buckets are never deleted when removed from the list. The
+the list and upgrade. Buckets are never deleted when removed from the list. Under Argo CD, the
+bucket list is also rendered into the `<release>-s4-buckets` ConfigMap: hooks are left out of Argo CD's diff, so
+this tracked resource is what makes a `buckets` change sync (and run the job) without a manual hard refresh. The
 job installs `awscli` from PyPI, so the pod needs outbound access to PyPI unless
 you point `bucketJob.image` at an image that already has the `aws` CLI.
 

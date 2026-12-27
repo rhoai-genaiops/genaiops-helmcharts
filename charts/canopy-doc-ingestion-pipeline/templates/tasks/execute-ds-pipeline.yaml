@@ -26,6 +26,7 @@ spec:
       python3 -m pip install kfp.kubernetes==2.14.6 kfp==2.14.6
       cat << 'EOF' | python3
       from datetime import datetime
+      import sys
       import kfp
       import json
       from kfp_pipeline import document_intelligence_rag_pipeline
@@ -70,15 +71,20 @@ spec:
           enable_caching=False
       )
 
-      try:
-        print("🥱 wait for the run to finish")
-        # wait for the run to finish
-        client.wait_for_run_completion(
-            run_id=run_id.run_id, 
-            timeout=600,
-        )
-      except:
-        print("timed out, but all is still well, we hope")
+      print("🥱 wait for the run to finish")
+      # Fail this task (and the Tekton pipeline) unless the KFP run succeeded, so the next
+      # task doesn't publish a vector DB ID for a collection that was never populated.
+      # A timeout raises and fails the task too.
+      run = client.wait_for_run_completion(
+          run_id=run_id.run_id,
+          timeout=1800,
+          sleep_duration=10,
+      )
+      state = str(run.state).upper()
+      print(f"KFP run {run_id.run_id} finished with state: {state}")
+      if state != "SUCCEEDED":
+          print(f"❌ The document ingestion pipeline run did not succeed ({state}). Check the run in OpenShift AI > Pipelines.")
+          sys.exit(1)
 
       # save vector db id to pass it test values in next task
       VECTOR_DB_ID = default_parameters['vector_db_id']
