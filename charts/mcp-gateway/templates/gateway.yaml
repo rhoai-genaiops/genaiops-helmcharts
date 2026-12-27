@@ -1,0 +1,93 @@
+{{- $host := include "mcp-gateway.host" . -}}
+---
+# Envoy deployment parameters. Without these the gateway class default is an HPA of
+# 2-10 replicas with a 2 CPU limit each.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.gatewayName }}-parameters
+data:
+  deployment: |
+    spec:
+      template:
+        spec:
+          containers:
+            - name: istio-proxy
+              resources:
+                {{- toYaml .Values.envoy.resources | nindent 16 }}
+              startupProbe:
+                failureThreshold: {{ .Values.envoy.startupFailureThreshold }}
+  horizontalPodAutoscaler: |
+    spec:
+      minReplicas: 1
+      maxReplicas: 1
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.gatewayName }}
+  annotations:
+    # OpenShift would otherwise create a LoadBalancer Service, which never gets an
+    # address without an LB provider, so the Gateway would never be Programmed.
+    networking.istio.io/service-type: ClusterIP
+spec:
+  gatewayClassName: {{ .Values.gatewayClassName }}
+  infrastructure:
+    parametersRef:
+      group: ""
+      kind: ConfigMap
+      name: {{ .Values.gatewayName }}-parameters
+  listeners:
+    # Public listener the agent connects to
+    - name: mcp
+      protocol: HTTP
+      port: 8080
+      allowedRoutes:
+        namespaces:
+          from: Same
+    # Internal listener the broker uses to reach each MCP server (<name>.mcp.local)
+    - name: mcps
+      protocol: HTTP
+      port: 8080
+      hostname: "*.mcp.local"
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+# The broker: federates the registered MCP servers behind the public listener.
+apiVersion: mcp.kuadrant.io/v1
+kind: MCPGatewayExtension
+metadata:
+  name: {{ .Values.gatewayName }}
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: {{ .Values.gatewayName }}
+    namespace: {{ .Release.Namespace }}
+    sectionName: mcp
+  httpRouteManagement: Enabled
+  publicHost: {{ $host | quote }}
+  privateHost: {{ printf "%s:8080" $host | quote }}
+---
+# Lets the mcp-gateway-controller (kuadrant-system) reach the broker's status endpoint,
+# in case the namespace restricts ingress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.gatewayName }}-broker-from-controller
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/managed-by: mcp-gateway-controller
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kuadrant-system
+      ports:
+        - port: 8080
+          protocol: TCP

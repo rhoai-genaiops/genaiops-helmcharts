@@ -1,0 +1,8 @@
+apiVersion: v2
+name: mcp-gateway
+description: MCP Gateway (Red Hat Connectivity Link) for Canopy - one endpoint that federates the tools of several MCP servers
+type: application
+version: 0.0.1
+appVersion: "1.0.0"
+maintainers:
+  - name: ckavili

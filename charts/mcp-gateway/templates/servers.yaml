@@ -1,0 +1,38 @@
+{{- range .Values.servers }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .name }}-route
+  labels:
+    mcp-server: "true"
+spec:
+  parentRefs:
+    - name: {{ $.Values.gatewayName }}
+      sectionName: mcps
+  hostnames:
+    - {{ .name }}.mcp.local
+  rules:
+    - matches:
+        - path: { type: PathPrefix, value: / }
+      backendRefs:
+        - name: {{ .service }}
+          {{- with .namespace }}
+          namespace: {{ . }}
+          {{- end }}
+          port: {{ .port }}
+---
+apiVersion: mcp.kuadrant.io/v1
+kind: MCPServerRegistration
+metadata:
+  name: {{ .name }}
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  prefix: {{ .prefix | quote }}
+  path: {{ .path | default "/mcp" }}
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: {{ .name }}-route
+{{- end }}
