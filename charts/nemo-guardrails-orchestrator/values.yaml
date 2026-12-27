@@ -1,1 +1,12 @@
 ---
+# The model NeMo Guardrails calls after the input rails pass. Canopy's chat goes
+# backend -> NeMo -> this model, so point it at the same model as the backend.
+llm:
+  model: llama32
+  baseUrl: https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1
+
+# The LLM judge behind the "self check input" rail. Keep a capable model here
+# even when `llm` points at a small one.
+judge:
+  model: llama32
+  baseUrl: https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1

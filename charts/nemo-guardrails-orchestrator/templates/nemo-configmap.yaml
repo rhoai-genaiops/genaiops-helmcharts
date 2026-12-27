@@ -13,17 +13,19 @@ data:
     # Topic: LLM as judge for clearly harmful or off-topic requests
 
     models:
+      # The model NeMo calls once the input rails pass (Canopy's chat goes backend -> NeMo -> this model)
       - type: main
         engine: openai
-        model: llama32
+        model: {{ .Values.llm.model }}
         parameters:
-          base_url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
+          base_url: {{ .Values.llm.baseUrl | quote }}
 
+      # The LLM judge behind the "self check input" rail
       - type: self_check_input
         engine: openai
-        model: llama32
+        model: {{ .Values.judge.model }}
         parameters:
-          base_url: "https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1"
+          base_url: {{ .Values.judge.baseUrl | quote }}
 
     instructions:
       - type: general
