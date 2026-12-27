@@ -5,6 +5,11 @@ metadata:
   name: dspa
 spec:
   apiServer:
+    # Trust the OpenShift service CA so the API server's MLflow integration
+    # can verify the in-cluster MLflow certificate on run creation.
+    cABundle:
+      configMapName: openshift-service-ca.crt
+      configMapKey: service-ca.crt
     caBundleFileMountPath: ''
     caBundleFileName: ''
     deploy: true
@@ -27,7 +32,7 @@ spec:
     externalStorage:
       basePath: ''
       bucket: pipeline
-      host: 'minio-service.{{ $.Release.Namespace }}.svc.cluster.local:9000'
+      host: 's4.{{ $.Release.Namespace }}.svc.cluster.local:7480'
       port: ''
       region: wonderland
       s3CredentialsSecret:

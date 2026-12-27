@@ -1,0 +1,33 @@
+# MCP Gateway for Canopy.
+#
+# One gateway per namespace (environment). The agent talks to a single endpoint:
+#   http://<gatewayName>-<gatewayClassName>.<namespace>.svc.cluster.local:8080/mcp
+# and sees the tools of every registered MCP server, prefixed by server.
+#
+# The platform part (mcp-gateway-controller) ships with Red Hat Connectivity Link 1.5
+# and is already installed on the cluster.
+
+gatewayName: mcp-gateway
+# RHOAI's GatewayClass (OpenShift gateway controller)
+gatewayClassName: data-science-gateway-class
+
+envoy:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: "1", memory: 512Mi }
+  # Startup probe failure threshold (seconds); Envoy can be slow to start under policies
+  startupFailureThreshold: 180
+
+# MCP servers to federate. Each one gets an HTTPRoute and an MCPServerRegistration.
+#   name:      registration name (also the internal hostname <name>.mcp.local)
+#   prefix:    added to the server's tool names on the federated list (required, e.g. calendar_)
+#   service:   the MCP server's Service
+#   namespace: only if the Service lives in another namespace (needs a ReferenceGrant there)
+#   port:      Service port
+#   path:      MCP endpoint path (Streamable HTTP; SSE servers are not supported)
+servers:
+  - name: calendar
+    prefix: calendar_
+    service: canopy-mcp-calendar-mcp-server
+    port: 8080
+    path: /mcp

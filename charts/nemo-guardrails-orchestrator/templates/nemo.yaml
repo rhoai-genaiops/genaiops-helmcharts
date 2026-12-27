@@ -9,9 +9,22 @@ spec:
       default: true
       configMaps:
         - canopy-guardrails-config
+  # Trust the OpenShift service CA: the LLM (LLMInferenceService) serves HTTPS
+  caBundleConfig:
+    configMapName: canopy-guardrails-service-ca
+    configMapKeys:
+      - service-ca.crt
   env:
     - name: OPENAI_API_KEY
       valueFrom:
         secretKeyRef:
           name: canopy-guardrails-secret
           key: llm-api-key
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: canopy-guardrails-service-ca
+  annotations:
+    service.beta.openshift.io/inject-cabundle: "true"
+data: {}

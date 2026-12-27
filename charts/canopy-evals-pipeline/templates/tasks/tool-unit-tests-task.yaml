@@ -11,6 +11,10 @@ spec:
     - name: run-unit-tests
       image: registry.redhat.io/ubi9/python-312:latest
       workingDir: $(workspaces.output.path)/backend/main
+      env:
+        # Trust the OpenShift service CA for the HTTPS embedding model endpoint
+        - name: SSL_CERT_FILE
+          value: /var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt
       script: |
         #!/bin/bash
         set -e

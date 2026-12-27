@@ -1,0 +1,84 @@
+{{- if .Values.buckets }}
+{{- $names := list }}
+{{- range .Values.buckets }}
+{{- $names = append $names (required "each entry in buckets needs a name" .name) }}
+{{- end }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  namespace: {{ include "s4.namespace" . }}
+  name: {{ include "s4.fullname" . }}-create-buckets
+  labels:
+    {{- include "s4.labels" . | nindent 4 }}
+  annotations:
+    # Helm runs this after install/upgrade; Argo CD maps these to a PostSync hook.
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ .Values.bucketJob.backoffLimit }}
+  template:
+    metadata:
+      # No selector labels here, so the Service doesn't route to this pod.
+      labels:
+        app.kubernetes.io/name: {{ include "s4.name" . }}-create-buckets
+        app.kubernetes.io/instance: {{ .Release.Name }}
+      annotations:
+        checksum/buckets: {{ .Values.buckets | toJson | sha256sum }}
+    spec:
+      restartPolicy: OnFailure
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: create-buckets
+          image: {{ .Values.bucketJob.image | quote }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BUCKETS
+              value: {{ join " " $names | quote }}
+            - name: AWS_ENDPOINT_URL
+              value: "http://{{ include "s4.fullname" . }}.{{ include "s4.namespace" . }}.svc:{{ .Values.service.s3Port }}"
+            # Bucket creation has no LocationConstraint, so sign for the default region.
+            - name: AWS_DEFAULT_REGION
+              value: us-east-1
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "s4.secretName" . }}
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "s4.secretName" . }}
+                  key: AWS_SECRET_ACCESS_KEY
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -euo pipefail
+              if ! command -v aws >/dev/null 2>&1; then
+                echo "Installing awscli..."
+                pip install --quiet --no-cache-dir --disable-pip-version-check awscli
+              fi
+              echo "Waiting for the S3 API at ${AWS_ENDPOINT_URL}..."
+              for i in $(seq 1 60); do
+                aws s3api list-buckets >/dev/null 2>&1 && break
+                [ "$i" -eq 60 ] && { echo "S3 API not reachable"; exit 1; }
+                sleep 5
+              done
+              for b in ${BUCKETS}; do
+                if aws s3api head-bucket --bucket "$b" >/dev/null 2>&1; then
+                  echo "exists:  $b"
+                else
+                  aws s3api create-bucket --bucket "$b" >/dev/null
+                  echo "created: $b"
+                fi
+              done
+          resources:
+            {{- toYaml .Values.bucketJob.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+{{- end }}

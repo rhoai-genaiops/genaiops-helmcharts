@@ -74,7 +74,7 @@ spec:
             "branch": "$(params.GIT_BRANCH)",
             "backend_url": "$(params.BACKEND_URL)",
             "llm_endpoint": "$(params.LLM_ENDPOINT)",
-            "mlflow_tracking_uri": "https://mlflow.redhat-ods-applications.svc.cluster.local:8443",
+            "mlflow_tracking_uri": "https://mlflow.redhat-ods-applications.svc.cluster.local:8443/mlflow",
             "git_hash": "$(params.GIT_SHORT_REVISION)",
         }
 

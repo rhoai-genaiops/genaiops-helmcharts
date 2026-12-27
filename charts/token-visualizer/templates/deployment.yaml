@@ -10,7 +10,8 @@ spec:
       app: token-visualizer
   template:
     metadata:
-      creationTimestamp: null
+      annotations:
+        checksum/nginx: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
       labels:
         app: token-visualizer
     spec:
@@ -24,6 +25,18 @@ spec:
           terminationMessagePath: /dev/termination-log
           terminationMessagePolicy: File
           imagePullPolicy: IfNotPresent
+          {{- if .Values.vllmUrl }}
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+          {{- end }}
+      {{- if .Values.vllmUrl }}
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: token-visualizer-nginx
+      {{- end }}
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
       dnsPolicy: ClusterFirst
