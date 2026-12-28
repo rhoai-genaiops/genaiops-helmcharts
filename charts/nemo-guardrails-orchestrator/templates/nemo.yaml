@@ -27,4 +27,4 @@ metadata:
   name: canopy-guardrails-service-ca
   annotations:
     service.beta.openshift.io/inject-cabundle: "true"
-data: {}
+
