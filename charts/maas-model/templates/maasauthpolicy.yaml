@@ -1,0 +1,20 @@
+# Who may use the model. Publishing a model includes saying who may call it: here only you (your
+# Canopy uses your own API keys). The quota still comes from a MaaSSubscription that includes the model.
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSAuthPolicy
+metadata:
+  name: {{ include "maas-model.user" . }}-{{ .Values.name }}
+  namespace: {{ .Values.maasNamespace }}
+  annotations:
+    openshift.io/display-name: {{ printf "%s (%s)" .Values.displayName (include "maas-model.user" .) | quote }}
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  modelRefs:
+    - name: {{ .Values.name }}
+      namespace: {{ .Release.Namespace }}
+  subjects:
+    users:
+      {{- range (.Values.allowedUsers | default (list (include "maas-model.user" .))) }}
+      - {{ . }}
+      {{- end }}
+    groups: []

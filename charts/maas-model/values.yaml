@@ -6,6 +6,10 @@ name: socratic-model
 displayName: "Socratic Math Tutor"
 description: "Qwen2-0.5B fine-tuned with LoRA to tutor the Socratic way"
 
+# MaaS tenant namespace (MaaSAuthPolicy). Users allowed to call the model; empty: only USER_NAME.
+maasNamespace: models-as-a-service
+allowedUsers: []
+
 # Where the model lives. Empty: the modelcar you pushed from your workbench,
 # oci://image-registry.openshift-image-registry.svc:5000/<USER_NAME>-canopy/<name>:<version>
 uri: ""
