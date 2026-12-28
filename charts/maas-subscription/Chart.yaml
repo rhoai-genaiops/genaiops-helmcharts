@@ -1,0 +1,8 @@
+apiVersion: v2
+name: maas-subscription
+description: Subscribe to the AI501 shared models in OpenShift AI Models-as-a-Service (MaaSSubscription)
+type: application
+version: 0.0.1
+appVersion: "1.0.0"
+maintainers:
+  - name: ckavili

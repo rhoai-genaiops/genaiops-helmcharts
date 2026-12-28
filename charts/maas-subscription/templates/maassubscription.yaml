@@ -1,0 +1,26 @@
+{{- $user := required "USER_NAME is required (your OpenShift user, e.g. user1)" .Values.USER_NAME }}
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSSubscription
+metadata:
+  name: {{ $user }}-{{ .Values.subscription.name }}
+  namespace: {{ .Values.maasNamespace }}
+  annotations:
+    openshift.io/display-name: {{ printf "%s (%s)" .Values.subscription.displayName $user | quote }}
+    openshift.io/description: {{ .Values.subscription.description | quote }}
+  labels:
+    app.kubernetes.io/part-of: ai501
+    ai501/user: {{ $user | quote }}
+spec:
+  owner:
+    users:
+      - {{ $user }}
+    groups: []
+  modelRefs:
+    {{- range .Values.models }}
+    - name: {{ .name }}
+      namespace: {{ .namespace }}
+      tokenRateLimits:
+        - limit: {{ .tokensPerMinute }}
+          window: 1m
+    {{- end }}
+  priority: {{ .Values.subscription.priority }}

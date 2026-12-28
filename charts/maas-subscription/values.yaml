@@ -1,0 +1,23 @@
+# Your OpenShift user name (e.g. user1). The subscription is named <USER_NAME>-<name> and owned by you,
+# so only you can create API keys against it.
+USER_NAME: ""
+
+# Subscriptions live in the MaaS tenant namespace (the default tenant).
+maasNamespace: models-as-a-service
+
+subscription:
+  # The subscription name becomes <USER_NAME>-<name>.
+  name: canopy
+  displayName: "Canopy"
+  description: "Token budget for Canopy and my experiments"
+  # When a user has several subscriptions for the same model, the highest priority wins.
+  priority: 10
+
+# Models published by the AI501 platform team, and the token budget you get for each.
+models:
+  - name: llama32
+    namespace: ai501
+    tokensPerMinute: 20000
+  - name: llama32-fp8
+    namespace: ai501
+    tokensPerMinute: 20000
