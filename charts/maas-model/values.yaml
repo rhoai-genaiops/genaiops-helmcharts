@@ -13,11 +13,15 @@ version: 0.0.1
 # The namespace whose image registry holds the modelcar (the model is pulled from there)
 imageNamespace: ""   # empty: <USER_NAME>-canopy
 
-# vLLM on CPU: the RHOAI preset, plus the arguments you used for TinyLlama in chapter 9
+# vLLM on CPU: the RHOAI preset (it reserves a fixed KV cache with VLLM_CPU_KVCACHE_SPACE)
 preset: v3-6-0-kserve-config-llm-template-cpu
 args:
   - --max-model-len=2048
-  - --gpu-memory-utilization=0.5
+env:
+  # GiB of KV cache. The preset's 4 GiB doesn't fit next to the model in 8Gi; 1 GiB holds thousands of
+  # tokens for a 0.5B model.
+  - name: VLLM_CPU_KVCACHE_SPACE
+    value: "1"
 resources:
   requests:
     cpu: "2"

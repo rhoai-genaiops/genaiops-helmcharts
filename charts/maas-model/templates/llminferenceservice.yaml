@@ -28,5 +28,9 @@ spec:
       - name: main
         args:
           {{- toYaml .Values.args | nindent 10 }}
+        {{- with .Values.env }}
+        env:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
         resources:
           {{- toYaml .Values.resources | nindent 10 }}

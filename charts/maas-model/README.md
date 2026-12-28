@@ -15,7 +15,7 @@ namespace. The model ID in MaaS is `publishers/<release namespace>/models/<name>
 | `version` | Modelcar tag | `0.0.1` |
 | `imageNamespace` | Namespace whose registry holds the modelcar (gets an image-puller RoleBinding) | `<USER_NAME>-canopy` |
 | `preset` | LLMInferenceServiceConfig for vLLM CPU | `v3-6-0-kserve-config-llm-template-cpu` |
-| `args`, `resources` | vLLM arguments and pod resources | 2048 context, 0.5 memory utilization, 2-4 CPU, 6-8Gi |
+| `args`, `env`, `resources` | vLLM arguments, environment and pod resources | 2048 context, 1 GiB KV cache, 2-4 CPU, 6-8Gi |
 
 The release namespace must carry `maas.opendatahub.io/gateway-access=true`, and a `MaaSAuthPolicy` must
 allow the model (both set by the AI501 platform for `<user>-toolings` / `socratic-model`).
