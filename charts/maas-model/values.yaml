@@ -1,0 +1,27 @@
+# Your OpenShift user name (e.g. user1)
+USER_NAME: ""
+
+# The model, as MaaS will know it: publishers/<namespace>/models/<name>
+name: socratic-model
+displayName: "Socratic Math Tutor"
+description: "Qwen2-0.5B fine-tuned with LoRA to tutor the Socratic way"
+
+# Where the model lives. Empty: the modelcar you pushed from your workbench,
+# oci://image-registry.openshift-image-registry.svc:5000/<USER_NAME>-canopy/<name>:<version>
+uri: ""
+version: 0.0.1
+# The namespace whose image registry holds the modelcar (the model is pulled from there)
+imageNamespace: ""   # empty: <USER_NAME>-canopy
+
+# vLLM on CPU: the RHOAI preset, plus the arguments you used for TinyLlama in chapter 9
+preset: v3-6-0-kserve-config-llm-template-cpu
+args:
+  - --max-model-len=2048
+  - --gpu-memory-utilization=0.5
+resources:
+  requests:
+    cpu: "2"
+    memory: 6Gi
+  limits:
+    cpu: "4"
+    memory: 8Gi

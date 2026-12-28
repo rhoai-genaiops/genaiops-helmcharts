@@ -1,0 +1,32 @@
+# The model, served with vLLM on CPU and published through the MaaS gateway: callers need an API key
+# and a subscription that includes it.
+apiVersion: serving.kserve.io/v1alpha2
+kind: LLMInferenceService
+metadata:
+  name: {{ .Values.name }}
+  annotations:
+    openshift.io/display-name: {{ .Values.displayName | quote }}
+    security.opendatahub.io/enable-auth: "true"
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    opendatahub.io/dashboard: "true"
+spec:
+  baseRefs:
+    - name: {{ .Values.preset }}
+  model:
+    uri: {{ .Values.uri | default (printf "oci://image-registry.openshift-image-registry.svc:5000/%s/%s:%s" (include "maas-model.imageNamespace" .) .Values.name .Values.version) | quote }}
+    name: {{ .Values.name }}
+  replicas: 1
+  router:
+    route: {}
+    gateway:
+      refs:
+        - name: maas-default-gateway
+          namespace: openshift-ingress
+  template:
+    containers:
+      - name: main
+        args:
+          {{- toYaml .Values.args | nindent 10 }}
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}

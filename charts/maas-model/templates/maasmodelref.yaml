@@ -1,0 +1,13 @@
+# Registers the model with MaaS. It becomes Ready once a subscription includes it.
+apiVersion: maas.opendatahub.io/v1alpha1
+kind: MaaSModelRef
+metadata:
+  name: {{ .Values.name }}
+  annotations:
+    openshift.io/display-name: {{ .Values.displayName | quote }}
+    openshift.io/description: {{ .Values.description | quote }}
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  modelRef:
+    kind: LLMInferenceService
+    name: {{ .Values.name }}

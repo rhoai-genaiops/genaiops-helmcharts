@@ -1,0 +1,8 @@
+apiVersion: v2
+name: maas-model
+description: Publish your own model through OpenShift AI Models-as-a-Service (LLMInferenceService on vLLM CPU + MaaSModelRef)
+type: application
+version: 0.0.1
+appVersion: "1.0.0"
+maintainers:
+  - name: ckavili
