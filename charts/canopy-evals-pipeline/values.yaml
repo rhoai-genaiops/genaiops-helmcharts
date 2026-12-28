@@ -11,4 +11,4 @@ testing:
   # Configuration for unit tests (points to test namespace services)
   milvusUri: "http://milvus-test.{{ .Values.USER_NAME }}-test.svc.cluster.local:19530"
   vectorDbId: "latest"
-  mcpCalendarUrl: "http://canopy-mcp-calendar-mcp-server.{{ .Values.USER_NAME }}-test.svc.cluster.local:8080/sse"
+  mcpCalendarUrl: "http://canopy-calendar-mcp-server.{{ .Values.USER_NAME }}-test.svc.cluster.local:8080/sse"

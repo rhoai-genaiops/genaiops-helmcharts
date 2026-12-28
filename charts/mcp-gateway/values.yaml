@@ -28,6 +28,6 @@ envoy:
 servers:
   - name: calendar
     prefix: calendar_
-    service: canopy-mcp-calendar-mcp-server
+    service: canopy-calendar-mcp-server
     port: 8080
     path: /mcp

@@ -116,7 +116,7 @@ data:
     - toolgroup_id: mcp::canopy-calendar
       provider_id: model-context-protocol
       mcp_endpoint:
-        uri: http://canopy-mcp-calendar-mcp-server:8080/sse
+        uri: http://canopy-calendar-mcp-server:8080/sse
     {{- end }}
     server:
       port: 8321

@@ -8,7 +8,7 @@ metadata:
 data:
   Kubernetes-MCP-Server: |
     {
-      "url": "http://canopy-mcp-calendar-mcp-server:8080/sse",
+      "url": "http://canopy-calendar-mcp-server:8080/sse",
       "transport": "sse",
       "description": "Calendar RDU Canopy AI MCP Server",
       "logo": "https://kubernetes.io/_common-resources/images/flower.svg"
