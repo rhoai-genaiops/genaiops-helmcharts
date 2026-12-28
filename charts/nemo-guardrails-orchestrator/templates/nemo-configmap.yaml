@@ -17,6 +17,10 @@ data:
       - type: main
         engine: openai
         model: {{ .Values.llm.model }}
+        {{- if .Values.apiKeySecret.name }}
+        # Send the Models-as-a-Service key from the pod environment (NeMo doesn't read it otherwise)
+        api_key_env_var: OPENAI_API_KEY
+        {{- end }}
         parameters:
           base_url: {{ .Values.llm.baseUrl | quote }}
 

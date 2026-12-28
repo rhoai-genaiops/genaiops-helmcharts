@@ -15,11 +15,18 @@ spec:
     configMapKeys:
       - service-ca.crt
   env:
+    # API key NeMo sends to the model endpoints: your Models-as-a-Service key (apiKeySecret), or a
+    # placeholder for in-cluster endpoints that need none
     - name: OPENAI_API_KEY
       valueFrom:
         secretKeyRef:
+          {{- if .Values.apiKeySecret.name }}
+          name: {{ .Values.apiKeySecret.name }}
+          key: {{ .Values.apiKeySecret.key | default "api_key" }}
+          {{- else }}
           name: canopy-guardrails-secret
           key: llm-api-key
+          {{- end }}
 ---
 apiVersion: v1
 kind: ConfigMap

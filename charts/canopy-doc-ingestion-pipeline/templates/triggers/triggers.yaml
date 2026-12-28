@@ -17,8 +17,15 @@ spec:
             value: {{ .Values.username }}
         workspaces:
         - name: shared-workspace
-          persistentVolumeClaim:
-            claimName: ingestion-workspace
+          # A fresh 1Gi volume per PipelineRun (deleted with the run), so overlapping runs never share a
+          # checkout. Was one shared PVC per pipeline; revert to persistentVolumeClaim if this causes trouble.
+          volumeClaimTemplate:
+            spec:
+              accessModes:
+                - ReadWriteOnce
+              resources:
+                requests:
+                  storage: 1Gi
 
 ---
 apiVersion: triggers.tekton.dev/v1beta1

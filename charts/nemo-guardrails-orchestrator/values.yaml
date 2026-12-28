@@ -5,6 +5,13 @@ llm:
   model: llama32
   baseUrl: https://llama-32-kserve-workload-svc.ai501.svc.cluster.local:8000/v1
 
+# Models-as-a-Service: the Secret with your API key (sk-oai-...). Point `llm` at
+# https://maas.<CLUSTER_DOMAIN>/v1 with a MaaS model ID (publishers/ai501/models/<name>) to use it.
+# Leave name empty for in-cluster endpoints, which need no key.
+apiKeySecret:
+  name: ""
+  key: api_key
+
 # The LLM judge behind the "self check input" rail. Keep a capable model here
 # even when `llm` points at a small one.
 judge:
