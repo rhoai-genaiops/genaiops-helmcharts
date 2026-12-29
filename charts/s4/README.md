@@ -83,8 +83,9 @@ The following table lists the configurable parameters and their default values.
 | `bucketJob.backoffLimit` | Job retries                                                 | `6`                                                |
 | `bucketJob.resources`    | Job container resources                                     | small requests/limits                              |
 
-The bucket job is a Helm `post-install,post-upgrade` hook (Argo CD runs it as a
-PostSync hook). Buckets that already exist are skipped, so you can add names to
+The bucket job is a regular Job for plain Helm (it waits for the S3 API itself, and the
+OpenShift console would otherwise time out waiting on a post-install hook) and an Argo CD
+PostSync hook. Its name carries a hash of the bucket list, so a new list makes a new Job. Buckets that already exist are skipped, so you can add names to
 the list and upgrade. Buckets are never deleted when removed from the list. Under Argo CD, the
 bucket list is also rendered into the `<release>-s4-buckets` ConfigMap: hooks are left out of Argo CD's diff, so
 this tracked resource is what makes a `buckets` change sync (and run the job) without a manual hard refresh. The

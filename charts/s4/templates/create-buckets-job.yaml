@@ -7,14 +7,17 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   namespace: {{ include "s4.namespace" . }}
-  name: {{ include "s4.fullname" . }}-create-buckets
+  # The bucket list hash is in the name: a Job's pod template can't change, so a new list
+  # makes a new Job on `helm upgrade` instead of failing on the old one.
+  name: {{ include "s4.fullname" . }}-create-buckets-{{ .Values.buckets | toJson | sha256sum | trunc 8 }}
   labels:
     {{- include "s4.labels" . | nindent 4 }}
   annotations:
-    # Helm runs this after install/upgrade; Argo CD maps these to a PostSync hook.
-    helm.sh/hook: post-install,post-upgrade
-    helm.sh/hook-weight: "0"
-    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+    # Plain Helm (OpenShift console, helm CLI): a regular Job, so the install doesn't wait on it
+    # (the console marked the release failed while a post-install hook was still running).
+    # The job waits for the S3 API itself. Argo CD runs it as a PostSync hook.
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: {{ .Values.bucketJob.backoffLimit }}
   template:
