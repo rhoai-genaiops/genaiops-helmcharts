@@ -8,7 +8,7 @@ metadata:
   labels:
     dashboards: grafana
 spec:
-  folder: {{ .Release.Namespace | replace "-toolings" "" | title }}-Toolings Canopy Dashboards
+  folderRef: {{ .Release.Name }}-{{ .Release.Namespace }}-folder
   instanceSelector:
     matchLabels:
       dashboards: grafana

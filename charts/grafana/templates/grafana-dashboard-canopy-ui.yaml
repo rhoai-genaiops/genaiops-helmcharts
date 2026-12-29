@@ -5,7 +5,7 @@ metadata:
   name: {{ .Release.Name }}-canopy-ui-dashboard
   namespace: {{ .Release.Namespace }}
 spec:
-  folder: {{ .Release.Namespace | replace "-toolings" "" | title }}-Toolings Canopy Dashboards
+  folderRef: {{ .Release.Name }}-{{ .Release.Namespace }}-folder
   instanceSelector:
     matchLabels:
       dashboards: grafana
