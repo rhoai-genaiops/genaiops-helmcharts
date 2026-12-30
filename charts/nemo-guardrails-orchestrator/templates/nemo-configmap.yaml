@@ -12,6 +12,11 @@ data:
     # PII: Presidio
     # Topic: LLM as judge for clearly harmful or off-topic requests
 
+    # Send the app's own messages (system prompt included) to the model; the input and output
+    # rails still run. Without it NeMo builds its own generation prompt, which small models such
+    # as TinyLlama (chapter 9) answer with an empty or cut-off message.
+    passthrough: true
+
     models:
       # The model NeMo calls once the input rails pass (Canopy's chat goes backend -> NeMo -> this model)
       - type: main
