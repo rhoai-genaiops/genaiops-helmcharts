@@ -7,9 +7,12 @@ replicaCount: 1
 # Image configuration
 image:
   # -- Container image repository
-  repository: quay.io/rh-aiservices-bu/s4
+  # S4 dev build (upstream commit 83f880e, the 0.6.0 release candidate) mirrored to rhoai-genaiops:
+  # native RGW bucket notifications, one event per object (0.4.2 sent a second one for RGW's
+  # temp file). Back to quay.io/rh-aiservices-bu/s4 once 0.6.0 is released.
+  repository: quay.io/rhoai-genaiops/s4
   # -- Container image tag
-  tag: "0.4.2"
+  tag: "0.6.0-dev-83f880e"
   # -- Image pull policy
   pullPolicy: IfNotPresent
 
