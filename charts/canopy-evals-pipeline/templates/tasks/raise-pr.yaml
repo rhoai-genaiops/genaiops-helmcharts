@@ -32,7 +32,7 @@ spec:
         # Collection names are timestamps (genaiops_YYYY_MM_DD_HH_MM), so they sort by age.
         # Eval runs can finish out of order: if an open promotion PR already has a newer
         # collection, this one is outdated and we don't raise a PR for it.
-        api="$(cat $HOME/.git-credentials)/api/v1/repos/$(params.USERNAME)/genaiops-gitops"
+        api="$(cat $HOME/.git-credentials 2>/dev/null || cat /tekton/creds/.git-credentials)/api/v1/repos/$(params.USERNAME)/genaiops-gitops"
         newest=$(curl -s "${api}/pulls?state=open&limit=50" | \
           yq eval '.[] | select(.head.ref == "promote-*") | .head.ref' - | sed 's/^promote-//' | sort | tail -1)
         if [ -n "${newest}" ] && [ "$(printf '%s\n%s\n' "${newest}" "${vector_db_id}" | sort | tail -1)" != "${vector_db_id}" ]; then
@@ -105,7 +105,7 @@ spec:
           exit 0
         fi
         branch_name=promote-${vector_db_id}
-        api="$(cat $HOME/.git-credentials)/api/v1/repos/$(params.USERNAME)/genaiops-gitops"
+        api="$(cat $HOME/.git-credentials 2>/dev/null || cat /tekton/creds/.git-credentials)/api/v1/repos/$(params.USERNAME)/genaiops-gitops"
 
         if [ -f $(workspaces.output.path)/.skip-promotion ]; then
           exit 0
