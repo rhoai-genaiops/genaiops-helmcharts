@@ -78,3 +78,23 @@ spec:
         else
           echo "${response}" | grep -qi "already exists" && echo "☘️ A pull request for ${branch_name} is already open, the branch is updated." || { echo "❌ Could not create the pull request: ${response}"; exit 1; }
         fi
+
+    - name: close-superseded-prs
+      # Only the newest collection matters, so keep at most one open promotion PR per student.
+      image: quay.io/redhat-cop/tekton-task-helm:3.6.3
+      script: |
+        #!/bin/sh
+        vector_db_id="$(params.VECTOR_DB_ID)"
+        if [ -z "${vector_db_id}" ]; then
+          exit 0
+        fi
+        branch_name=promote-${vector_db_id}
+        api="$(cat $HOME/.git-credentials)/api/v1/repos/$(params.USERNAME)/genaiops-gitops"
+
+        for number in $(curl -s "${api}/pulls?state=open&limit=50" | \
+            yq eval ".[] | select(.head.ref == \"promote-*\" and .head.ref != \"${branch_name}\") | .number" -); do
+          curl -s -o /dev/null "${api}/issues/${number}/comments" -H 'Content-Type: application/json' \
+            --data '{"body": "Superseded by the promotion of `'"${vector_db_id}"'`: newer documents passed the evaluation pipeline."}'
+          curl -s -o /dev/null -X PATCH "${api}/pulls/${number}" -H 'Content-Type: application/json' --data '{"state": "closed"}'
+          echo "🧹 Closed the older promotion PR #${number}"
+        done
