@@ -1,8 +1,9 @@
+{{- if .Values.collectionPromotion.enabled }}
 ---
 apiVersion: tekton.dev/v1
 kind: Task
 metadata:
-  name: raise-pr
+  name: promote-collection
 spec:
   workspaces:
     - name: output
@@ -47,14 +48,14 @@ spec:
         git config --global user.name "🐈 Tekton 🐈"
         git config --global push.default simple
         git config --global --add safe.directory '*'
-        branch_name=promote-${vector_db_id}
+        branch_name=promote-collection-${vector_db_id}
         git checkout -B ${branch_name}
         git add config.yaml
         if git diff --cached --quiet; then
           echo "⏭️  Prod already uses ${vector_db_id}, nothing to promote."
           exit 0
         fi
-        git commit -m "🚀 AUTOMATED COMMIT - promote vector_db_id=${vector_db_id} to prod 🚀"
+        git commit -m "🚀 AUTOMATED COMMIT - promote collection ${vector_db_id} to prod 🚀"
 
         # The pipeline service account's git-auth secret gives us the student's own Gitea credentials
         # (https://<user>:<password>@gitea-...), used for both the push and the Gitea API call.
@@ -69,7 +70,7 @@ spec:
               "assignee": "$(params.USERNAME)",
               "base": "main",
               "head": "'"${branch_name}"'",
-              "title": "🚀 AUTOMATED PR - Promote vector_db_id '"${vector_db_id}"' to prod 🚀",
+              "title": "🚀 AUTOMATED PR - Promote collection '"${vector_db_id}"' to prod 🚀",
               "body": "The documents in `'"${vector_db_id}"'` passed the evaluation pipeline in test. Merging this PR points prod at the same collection.\n\nBefore you merge, check the latest evaluation runs of the `information-search` experiment in [OpenShift AI → Observe & monitor → Agent traces → '"$(params.USERNAME)"'-toolings]('"${evals_url}"')."
           }')
         pr_url=$(echo "${response}" | grep -o '"html_url":"[^"]*/pulls/[0-9]*"' | head -1 | cut -d'"' -f4)
@@ -78,4 +79,4 @@ spec:
         else
           echo "${response}" | grep -qi "already exists" && echo "☘️ A pull request for ${branch_name} is already open, the branch is updated." || { echo "❌ Could not create the pull request: ${response}"; exit 1; }
         fi
-
+{{- end }}

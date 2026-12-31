@@ -194,8 +194,10 @@ spec:
           workspace: shared-workspace
 {{- end }}
 
-    # Clone the gitops repo so we can raise a PR against the prod config
-    - name: clone-gitops-repo
+{{- if .Values.collectionPromotion.enabled }}
+    # Collection promotion: when the run was started by new documents (VECTOR_DB_ID set),
+    # raise a PR that points prod at the new collection
+    - name: fetch-gitops-repository
       taskRef:
         resolver: cluster
         params:
@@ -205,6 +207,10 @@ spec:
             value: git-clone
           - name: namespace
             value: openshift-pipelines
+      when:
+        - input: "$(params.VECTOR_DB_ID)"
+          operator: notin
+          values: [""]
       runAfter:
         - git-clone
       workspaces:
@@ -222,15 +228,18 @@ spec:
         - name: SSL_VERIFY
           value: "false"
 
-    # Update model version in Git
-    - name: raise-pr-to-prod
+    - name: promote-collection-to-prod
       taskRef:
-        name: raise-pr
+        name: promote-collection
         kind: Task
+      when:
+        - input: "$(params.VECTOR_DB_ID)"
+          operator: notin
+          values: [""]
       runAfter:
         - kfp-evaluation-task
         - guidellm-task
-        - clone-gitops-repo
+        - fetch-gitops-repository
 {{- if .Values.testing.enableUnitTests }}
         - tool-unit-tests
 {{- end }}
@@ -244,3 +253,4 @@ spec:
           value: "{{ .Values.USER_NAME }}"
         - name: VECTOR_DB_ID
           value: "$(params.VECTOR_DB_ID)"
+{{- end }}

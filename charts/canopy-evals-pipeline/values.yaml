@@ -6,6 +6,9 @@ kfp:
 secrets:
   s3:
     name: "test-results"
+collectionPromotion:
+  # When new documents pass the evals in test, raise a PR that points prod at the new collection
+  enabled: false
 testing:
   enableUnitTests: false
   # Configuration for unit tests (points to test namespace services)
