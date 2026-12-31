@@ -29,6 +29,19 @@ spec:
           exit 0
         fi
 
+        # Collection names are timestamps (genaiops_YYYY_MM_DD_HH_MM), so they sort by age.
+        # Eval runs can finish out of order: if an open promotion PR already has a newer
+        # collection, this one is outdated and we don't raise a PR for it.
+        api="$(cat $HOME/.git-credentials)/api/v1/repos/$(params.USERNAME)/genaiops-gitops"
+        newest=$(curl -s "${api}/pulls?state=open&limit=50" | \
+          yq eval '.[] | select(.head.ref == "promote-*") | .head.ref' - | sed 's/^promote-//' | sort | tail -1)
+        if [ -n "${newest}" ] && [ "$(printf '%s\n%s\n' "${newest}" "${vector_db_id}" | sort | tail -1)" != "${vector_db_id}" ]; then
+          echo "⏭️  An open PR already promotes the newer ${newest}. Not promoting ${vector_db_id}."
+          touch $(workspaces.output.path)/.skip-promotion
+          exit 0
+        fi
+        rm -f $(workspaces.output.path)/.skip-promotion
+
         yq eval -i .information-search.vector_db_id=\"${vector_db_id}\" config.yaml
 
     - name: commit-and-raise-pr
@@ -40,6 +53,9 @@ spec:
 
         if [ -z "${vector_db_id}" ]; then
           echo "⏭️  No VECTOR_DB_ID provided, nothing to promote to prod. Skipping."
+          exit 0
+        fi
+        if [ -f $(workspaces.output.path)/.skip-promotion ]; then
           exit 0
         fi
 
@@ -91,10 +107,19 @@ spec:
         branch_name=promote-${vector_db_id}
         api="$(cat $HOME/.git-credentials)/api/v1/repos/$(params.USERNAME)/genaiops-gitops"
 
-        for number in $(curl -s "${api}/pulls?state=open&limit=50" | \
-            yq eval ".[] | select(.head.ref == \"promote-*\" and .head.ref != \"${branch_name}\") | .number" -); do
+        if [ -f $(workspaces.output.path)/.skip-promotion ]; then
+          exit 0
+        fi
+
+        # Close the open promotion PRs for older collections (names sort by age).
+        for ref in $(curl -s "${api}/pulls?state=open&limit=50" | \
+            yq eval ".[] | select(.head.ref == \"promote-*\" and .head.ref != \"${branch_name}\") | .head.ref" -); do
+          if [ "$(printf '%s\n%s\n' "${ref}" "${branch_name}" | sort | tail -1)" != "${branch_name}" ]; then
+            continue
+          fi
+          number=$(curl -s "${api}/pulls?state=open&limit=50" | yq eval ".[] | select(.head.ref == \"${ref}\") | .number" -)
           curl -s -o /dev/null "${api}/issues/${number}/comments" -H 'Content-Type: application/json' \
             --data '{"body": "Superseded by the promotion of `'"${vector_db_id}"'`: newer documents passed the evaluation pipeline."}'
           curl -s -o /dev/null -X PATCH "${api}/pulls/${number}" -H 'Content-Type: application/json' --data '{"state": "closed"}'
-          echo "🧹 Closed the older promotion PR #${number}"
+          echo "🧹 Closed the older promotion PR #${number} (${ref})"
         done
