@@ -231,6 +231,9 @@ spec:
         - kfp-evaluation-task
         - guidellm-task
         - clone-gitops-repo
+{{- if .Values.testing.enableUnitTests }}
+        - tool-unit-tests
+{{- end }}
       workspaces:
         - name: output
           workspace: shared-workspace
